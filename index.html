@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Running Game</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      overflow: hidden;
+      background: skyblue;
+      font-family: Arial;
+    }
+
+    #game {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(skyblue 65%, #55a83b 65%);
+    }
+
+    #player {
+      position: absolute;
+      left: 60px;
+      bottom: 25%;
+      width: 45px;
+      height: 55px;
+      background: blue;
+      border: 3px solid white;
+      border-radius: 10px;
+    }
+
+    .obstacle {
+      position: absolute;
+      right: -50px;
+      bottom: 25%;
+      width: 40px;
+      height: 60px;
+      background: red;
+      border-radius: 8px;
+    }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    #jump {
+      position: absolute;
+      right: 20px;
+      bottom: 30px;
+      padding: 15px 30px;
+      font-size: 20px;
+      font-weight: bold;
+      border: none;
+      border-radius: 15px;
+      background: white;
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="game">
+  <div id="score">Score: 0</div>
+  <div id="player"></div>
+  <button id="jump">JUMP</button>
+</div>
+
+<script>
+  const player = document.getElementById("player");
+  const game = document.getElementById("game");
+  const scoreText = document.getElementById("score");
+  const jumpButton = document.getElementById("jump");
+
+  let jumping = false;
+  let score = 0;
+
+  function jump() {
+    if (jumping) return;
+
+    jumping = true;
+    player.style.transform = "translateY(-140px)";
+
+    setTimeout(() => {
+      player.style.transform = "translateY(0)";
+      jumping = false;
+    }, 600);
+  }
+
+  jumpButton.addEventListener("click", jump);
+  document.addEventListener("keydown", e => {
+    if (e.code === "Space") jump();
+  });
+
+  function createObstacle() {
+    const obstacle = document.createElement("div");
+    obstacle.className = "obstacle";
+    game.appendChild(obstacle);
+
+    let position = -50;
+
+    const move = setInterval(() => {
+      position += 6;
+      obstacle.style.right = position + "px";
+
+      const p = player.getBoundingClientRect();
+      const o = obstacle.getBoundingClientRect();
+
+      if (
+        p.left < o.right &&
+        p.right > o.left &&
+        p.top < o.bottom &&
+        p.bottom > o.top
+      ) {
+        clearInterval(move);
+        alert("Game Over! Score: " + score);
+        location.reload();
+      }
+
+      if (position > window.innerWidth + 100) {
+        clearInterval(move);
+        obstacle.remove();
+        score++;
+        scoreText.textContent = "Score: " + score;
+      }
+    }, 20);
+  }
+
+  setInterval(createObstacle, 1500);
+</script>
+
+</body>
+</html>
