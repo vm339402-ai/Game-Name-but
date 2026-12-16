@@ -1,143 +1,389 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Running Game</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Running Game</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
 
-    body {
-      overflow: hidden;
-      background: skyblue;
-      font-family: Arial;
-    }
+body{
+  overflow:hidden;
+  font-family:Arial,sans-serif;
+}
 
-    #game {
-      width: 100vw;
-      height: 100vh;
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(skyblue 65%, #55a83b 65%);
-    }
+#game{
+  width:100vw;
+  height:100vh;
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(#72c9ff 0 60%,#5aad3d 60% 100%);
+}
 
-    #player {
-      position: absolute;
-      left: 60px;
-      bottom: 25%;
-      width: 45px;
-      height: 55px;
-      background: blue;
-      border: 3px solid white;
-      border-radius: 10px;
-    }
+/* Clouds */
+.cloud{
+  position:absolute;
+  width:100px;
+  height:35px;
+  background:white;
+  border-radius:50px;
+  opacity:.8;
+}
 
-    .obstacle {
-      position: absolute;
-      right: -50px;
-      bottom: 25%;
-      width: 40px;
-      height: 60px;
-      background: red;
-      border-radius: 8px;
-    }
+.cloud:before,
+.cloud:after{
+  content:"";
+  position:absolute;
+  background:white;
+  border-radius:50%;
+}
 
-    #score {
-      position: absolute;
-      top: 20px;
-      left: 20px;
-      font-size: 25px;
-      font-weight: bold;
-    }
+.cloud:before{
+  width:45px;
+  height:45px;
+  left:15px;
+  top:-20px;
+}
 
-    #jump {
-      position: absolute;
-      right: 20px;
-      bottom: 30px;
-      padding: 15px 30px;
-      font-size: 20px;
-      font-weight: bold;
-      border: none;
-      border-radius: 15px;
-      background: white;
-    }
-  </style>
+.cloud:after{
+  width:55px;
+  height:55px;
+  right:10px;
+  top:-25px;
+}
+
+.c1{top:70px;left:15%;}
+.c2{top:150px;left:65%;transform:scale(.7);}
+
+/* Trees */
+.tree{
+  position:absolute;
+  bottom:40%;
+  width:20px;
+  height:80px;
+  background:#75462a;
+}
+
+.tree:before{
+  content:"";
+  position:absolute;
+  width:75px;
+  height:75px;
+  background:#23852d;
+  border-radius:50%;
+  left:-27px;
+  top:-55px;
+}
+
+/* Road */
+#road{
+  position:absolute;
+  bottom:0;
+  width:100%;
+  height:40%;
+  background:#555;
+  border-top:6px solid #777;
+}
+
+.line{
+  position:absolute;
+  width:90px;
+  height:8px;
+  background:white;
+  bottom:45%;
+}
+
+/* Player */
+#player{
+  position:absolute;
+  left:60px;
+  bottom:40%;
+  width:45px;
+  height:55px;
+  background:blue;
+  border:3px solid white;
+  border-radius:10px;
+  z-index:5;
+}
+
+/* Obstacles */
+.obstacle{
+  position:absolute;
+  bottom:40%;
+  right:-80px;
+  width:55px;
+  height:55px;
+  border-radius:8px;
+  z-index:4;
+}
+
+.car{
+  background:red;
+}
+
+.box{
+  background:orange;
+  height:50px;
+}
+
+.barrier{
+  background:#222;
+  height:65px;
+  border:5px solid yellow;
+}
+
+/* UI */
+#score,#lives{
+  position:absolute;
+  top:15px;
+  font-size:22px;
+  font-weight:bold;
+  color:white;
+  text-shadow:2px 2px 3px black;
+  z-index:10;
+}
+
+#score{left:15px;}
+#lives{right:15px;}
+
+#startScreen,
+#gameOver{
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.55);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  color:white;
+  z-index:20;
+}
+
+#gameOver{
+  display:none;
+}
+
+h1{
+  font-size:40px;
+  margin-bottom:20px;
+}
+
+button{
+  padding:14px 30px;
+  font-size:20px;
+  font-weight:bold;
+  border:0;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+#jump{
+  position:absolute;
+  right:20px;
+  bottom:25px;
+  z-index:15;
+}
+</style>
 </head>
 
 <body>
 
 <div id="game">
-  <div id="score">Score: 0</div>
+
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+
+  <div class="tree" style="left:15%"></div>
+  <div class="tree" style="left:45%"></div>
+  <div class="tree" style="left:80%"></div>
+
+  <div id="road">
+    <div class="line" style="left:5%"></div>
+    <div class="line" style="left:35%"></div>
+    <div class="line" style="left:65%"></div>
+    <div class="line" style="left:95%"></div>
+  </div>
+
   <div id="player"></div>
+
+  <div id="score">Score: 0</div>
+  <div id="lives">❤️❤️❤️</div>
+
   <button id="jump">JUMP</button>
+
+  <div id="startScreen">
+    <h1>🏃 Running Game</h1>
+    <button id="start">▶️ START</button>
+  </div>
+
+  <div id="gameOver">
+    <h1>GAME OVER</h1>
+    <p id="finalScore">Score: 0</p>
+    <br>
+    <button id="restart">🔄 RESTART</button>
+  </div>
+
 </div>
 
 <script>
-  const player = document.getElementById("player");
-  const game = document.getElementById("game");
-  const scoreText = document.getElementById("score");
-  const jumpButton = document.getElementById("jump");
+const player=document.getElementById("player");
+const game=document.getElementById("game");
+const scoreText=document.getElementById("score");
+const livesText=document.getElementById("lives");
 
-  let jumping = false;
-  let score = 0;
+const startScreen=document.getElementById("startScreen");
+const gameOver=document.getElementById("gameOver");
+const finalScore=document.getElementById("finalScore");
 
-  function jump() {
-    if (jumping) return;
+const startButton=document.getElementById("start");
+const restartButton=document.getElementById("restart");
+const jumpButton=document.getElementById("jump");
 
-    jumping = true;
-    player.style.transform = "translateY(-140px)";
+let jumping=false;
+let score=0;
+let lives=3;
+let playing=false;
+let obstacleTimer;
 
-    setTimeout(() => {
-      player.style.transform = "translateY(0)";
-      jumping = false;
-    }, 600);
-  }
+function beep(frequency,duration){
+  const audio=new AudioContext();
+  const oscillator=audio.createOscillator();
+  const gain=audio.createGain();
 
-  jumpButton.addEventListener("click", jump);
-  document.addEventListener("keydown", e => {
-    if (e.code === "Space") jump();
-  });
+  oscillator.frequency.value=frequency;
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
 
-  function createObstacle() {
-    const obstacle = document.createElement("div");
-    obstacle.className = "obstacle";
-    game.appendChild(obstacle);
+  oscillator.start();
+  gain.gain.exponentialRampToValueAtTime(
+    0.001,
+    audio.currentTime+duration
+  );
 
-    let position = -50;
+  oscillator.stop(audio.currentTime+duration);
+}
 
-    const move = setInterval(() => {
-      position += 6;
-      obstacle.style.right = position + "px";
+function jump(){
+  if(!playing || jumping)return;
 
-      const p = player.getBoundingClientRect();
-      const o = obstacle.getBoundingClientRect();
+  jumping=true;
+  player.style.transform="translateY(-140px)";
 
-      if (
-        p.left < o.right &&
-        p.right > o.left &&
-        p.top < o.bottom &&
-        p.bottom > o.top
-      ) {
-        clearInterval(move);
-        alert("Game Over! Score: " + score);
-        location.reload();
+  beep(600,.15);
+
+  setTimeout(()=>{
+    player.style.transform="translateY(0)";
+    jumping=false;
+  },600);
+}
+
+function updateLives(){
+  livesText.textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);
+}
+
+function createObstacle(){
+
+  if(!playing)return;
+
+  const obstacle=document.createElement("div");
+  obstacle.className="obstacle";
+
+  const types=["car","box","barrier"];
+  const type=types[Math.floor(Math.random()*types.length)];
+
+  obstacle.classList.add(type);
+  game.appendChild(obstacle);
+
+  let position=-80;
+
+  const move=setInterval(()=>{
+
+    if(!playing){
+      clearInterval(move);
+      obstacle.remove();
+      return;
+    }
+
+    position+=7;
+    obstacle.style.right=position+"px";
+
+    const p=player.getBoundingClientRect();
+    const o=obstacle.getBoundingClientRect();
+
+    if(
+      p.left<o.right &&
+      p.right>o.left &&
+      p.top<o.bottom &&
+      p.bottom>o.top
+    ){
+
+      clearInterval(move);
+      obstacle.remove();
+
+      lives--;
+      updateLives();
+
+      beep(150,.3);
+
+      if(lives<=0){
+        endGame();
       }
+    }
 
-      if (position > window.innerWidth + 100) {
-        clearInterval(move);
-        obstacle.remove();
-        score++;
-        scoreText.textContent = "Score: " + score;
-      }
-    }, 20);
+    if(position>window.innerWidth+100){
+
+      clearInterval(move);
+      obstacle.remove();
+
+      score++;
+      scoreText.textContent="Score: "+score;
+    }
+
+  },20);
+}
+
+function startGame(){
+
+  score=0;
+  lives=3;
+  playing=true;
+
+  scoreText.textContent="Score: 0";
+  updateLives();
+
+  startScreen.style.display="none";
+  gameOver.style.display="none";
+
+  obstacleTimer=setInterval(createObstacle,1500);
+}
+
+function endGame(){
+
+  playing=false;
+  clearInterval(obstacleTimer);
+
+  finalScore.textContent="Score: "+score;
+  gameOver.style.display="flex";
+
+  beep(100,.5);
+}
+
+startButton.addEventListener("click",startGame);
+
+restartButton.addEventListener("click",startGame);
+
+jumpButton.addEventListener("click",jump);
+
+document.addEventListener("keydown",(e)=>{
+  if(e.code==="Space"){
+    jump();
   }
-
-  setInterval(createObstacle, 1500);
+});
 </script>
 
 </body>
