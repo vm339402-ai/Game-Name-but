@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Running Game</title>
+<title>Running Game V2</title>
 
 <style>
 *{
@@ -15,6 +15,7 @@
 body{
   overflow:hidden;
   font-family:Arial,sans-serif;
+  user-select:none;
 }
 
 #game{
@@ -22,7 +23,7 @@ body{
   height:100vh;
   position:relative;
   overflow:hidden;
-  background:linear-gradient(#72c9ff 0 60%,#5aad3d 60% 100%);
+  background:linear-gradient(#72c9ff 0 58%,#5aad3d 58% 100%);
 }
 
 /* Clouds */
@@ -109,6 +110,7 @@ body{
   border:3px solid white;
   border-radius:10px;
   z-index:5;
+  transition:transform .15s;
 }
 
 /* Obstacles */
@@ -122,64 +124,72 @@ body{
   z-index:4;
 }
 
-.car{
-  background:red;
-}
-
-.box{
-  background:orange;
-  height:50px;
-}
-
+.car{background:red;}
+.box{background:orange;height:50px;}
 .barrier{
   background:#222;
   height:65px;
   border:5px solid yellow;
 }
 
+/* Coin */
+.coin{
+  position:absolute;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:#ffd700;
+  border:4px solid #fff2a0;
+  z-index:6;
+  box-shadow:0 0 15px #ffd700;
+  bottom:48%;
+}
+
 /* UI */
-#score,#lives{
+#score,#lives,#highScore{
   position:absolute;
   top:15px;
-  font-size:22px;
+  font-size:19px;
   font-weight:bold;
   color:white;
   text-shadow:2px 2px 3px black;
   z-index:10;
 }
 
-#score{left:15px;}
-#lives{right:15px;}
+#score{left:12px;}
+#highScore{left:12px;top:43px;}
+#lives{right:12px;}
 
+/* Screens */
 #startScreen,
 #gameOver{
   position:absolute;
   inset:0;
-  background:rgba(0,0,0,.55);
+  background:rgba(0,0,0,.58);
   display:flex;
   flex-direction:column;
   justify-content:center;
   align-items:center;
   color:white;
   z-index:20;
+  text-align:center;
 }
 
-#gameOver{
-  display:none;
-}
+#gameOver{display:none;}
 
 h1{
-  font-size:40px;
-  margin-bottom:20px;
+  font-size:38px;
+  margin-bottom:15px;
 }
 
 button{
-  padding:14px 30px;
-  font-size:20px;
+  padding:13px 25px;
+  font-size:19px;
   font-weight:bold;
   border:0;
   border-radius:12px;
   cursor:pointer;
+  margin:6px;
 }
 
 #jump{
@@ -187,6 +197,39 @@ button{
   right:20px;
   bottom:25px;
   z-index:15;
+}
+
+#pause{
+  position:absolute;
+  right:15px;
+  top:60px;
+  z-index:15;
+  padding:8px 14px;
+  font-size:16px;
+}
+
+#coinText{
+  position:absolute;
+  top:72px;
+  left:12px;
+  color:#ffd700;
+  font-weight:bold;
+  font-size:18px;
+  text-shadow:2px 2px 3px black;
+  z-index:10;
+}
+
+#paused{
+  display:none;
+  position:absolute;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  z-index:18;
+  align-items:center;
+  justify-content:center;
+  color:white;
+  font-size:40px;
+  font-weight:bold;
 }
 </style>
 </head>
@@ -212,18 +255,26 @@ button{
   <div id="player"></div>
 
   <div id="score">Score: 0</div>
+  <div id="highScore">🏆 Best: 0</div>
+  <div id="coinText">🪙 Coins: 0</div>
   <div id="lives">❤️❤️❤️</div>
 
-  <button id="jump">JUMP</button>
+  <button id="pause">⏸️</button>
+  <button id="jump">⬆️ JUMP</button>
+
+  <div id="paused">PAUSED</div>
 
   <div id="startScreen">
-    <h1>🏃 Running Game</h1>
+    <h1>🏃 RUNNING GAME</h1>
+    <p>Collect coins and avoid obstacles!</p>
+    <br>
     <button id="start">▶️ START</button>
   </div>
 
   <div id="gameOver">
-    <h1>GAME OVER</h1>
+    <h1>💥 GAME OVER</h1>
     <p id="finalScore">Score: 0</p>
+    <p id="finalCoins">🪙 Coins: 0</p>
     <br>
     <button id="restart">🔄 RESTART</button>
   </div>
@@ -231,85 +282,135 @@ button{
 </div>
 
 <script>
+
 const player=document.getElementById("player");
 const game=document.getElementById("game");
+
 const scoreText=document.getElementById("score");
+const highScoreText=document.getElementById("highScore");
+const coinText=document.getElementById("coinText");
 const livesText=document.getElementById("lives");
 
 const startScreen=document.getElementById("startScreen");
 const gameOver=document.getElementById("gameOver");
+const pausedScreen=document.getElementById("paused");
+
 const finalScore=document.getElementById("finalScore");
+const finalCoins=document.getElementById("finalCoins");
 
 const startButton=document.getElementById("start");
 const restartButton=document.getElementById("restart");
 const jumpButton=document.getElementById("jump");
+const pauseButton=document.getElementById("pause");
 
 let jumping=false;
 let score=0;
+let coins=0;
 let lives=3;
+
 let playing=false;
+let paused=false;
+
 let obstacleTimer;
+let coinTimer;
+
+let speed=6;
+
+let highScore=Number(localStorage.getItem("runningHighScore")) || 0;
+
+highScoreText.textContent="🏆 Best: "+highScore;
+
+
+/* SOUND */
 
 function beep(frequency,duration){
-  const audio=new AudioContext();
-  const oscillator=audio.createOscillator();
-  const gain=audio.createGain();
 
-  oscillator.frequency.value=frequency;
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
+  try{
 
-  oscillator.start();
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    audio.currentTime+duration
-  );
+    const audio=new AudioContext();
 
-  oscillator.stop(audio.currentTime+duration);
+    const oscillator=audio.createOscillator();
+    const gain=audio.createGain();
+
+    oscillator.frequency.value=frequency;
+
+    oscillator.connect(gain);
+    gain.connect(audio.destination);
+
+    oscillator.start();
+
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      audio.currentTime+duration
+    );
+
+    oscillator.stop(audio.currentTime+duration);
+
+  }catch(e){}
+
 }
 
+
+/* JUMP */
+
 function jump(){
-  if(!playing || jumping)return;
+
+  if(!playing || paused || jumping)return;
 
   jumping=true;
+
   player.style.transform="translateY(-140px)";
 
   beep(600,.15);
 
   setTimeout(()=>{
+
     player.style.transform="translateY(0)";
     jumping=false;
+
   },600);
+
 }
 
+
+/* LIVES */
+
 function updateLives(){
-  livesText.textContent="❤️".repeat(lives)+"🖤".repeat(5-lives);
+
+  livesText.textContent=
+    "❤️".repeat(lives)+
+    "🖤".repeat(3-lives);
+
 }
+
+
+/* OBSTACLE */
 
 function createObstacle(){
 
-  if(!playing)return;
+  if(!playing || paused)return;
 
   const obstacle=document.createElement("div");
+
   obstacle.className="obstacle";
 
   const types=["car","box","barrier"];
-  const type=types[Math.floor(Math.random()*types.length)];
+
+  const type=
+    types[Math.floor(Math.random()*types.length)];
 
   obstacle.classList.add(type);
+
   game.appendChild(obstacle);
 
   let position=-80;
 
   const move=setInterval(()=>{
 
-    if(!playing){
-      clearInterval(move);
-      obstacle.remove();
-      return;
-    }
+    if(!playing || paused)return;
 
-    position+=7;
+    position+=speed;
+
     obstacle.style.right=position+"px";
 
     const p=player.getBoundingClientRect();
@@ -326,6 +427,7 @@ function createObstacle(){
       obstacle.remove();
 
       lives--;
+
       updateLives();
 
       beep(150,.3);
@@ -333,45 +435,194 @@ function createObstacle(){
       if(lives<=0){
         endGame();
       }
+
+      return;
     }
 
     if(position>window.innerWidth+100){
 
       clearInterval(move);
+
       obstacle.remove();
 
       score++;
+
       scoreText.textContent="Score: "+score;
+
+      /* Speed increase */
+
+      if(score%10===0){
+
+        speed+=1;
+
+      }
+
     }
 
   },20);
+
 }
+
+
+/* COIN */
+
+function createCoin(){
+
+  if(!playing || paused)return;
+
+  const coin=document.createElement("div");
+
+  coin.className="coin";
+
+  coin.style.right="-40px";
+
+  coin.style.bottom=
+    (43+Math.random()*15)+"%";
+
+  game.appendChild(coin);
+
+  let position=-40;
+
+  const move=setInterval(()=>{
+
+    if(!playing || paused)return;
+
+    position+=speed;
+
+    coin.style.right=position+"px";
+
+    const p=player.getBoundingClientRect();
+    const c=coin.getBoundingClientRect();
+
+    if(
+      p.left<c.right &&
+      p.right>c.left &&
+      p.top<c.bottom &&
+      p.bottom>c.top
+    ){
+
+      clearInterval(move);
+
+      coin.remove();
+
+      coins++;
+
+      coinText.textContent="🪙 Coins: "+coins;
+
+      beep(900,.1);
+
+      return;
+
+    }
+
+    if(position>window.innerWidth+100){
+
+      clearInterval(move);
+
+      coin.remove();
+
+    }
+
+  },20);
+
+}
+
+
+/* START */
 
 function startGame(){
 
+  document.querySelectorAll(".obstacle,.coin")
+    .forEach(e=>e.remove());
+
   score=0;
+  coins=0;
   lives=3;
+  speed=6;
+
   playing=true;
+  paused=false;
 
   scoreText.textContent="Score: 0";
+  coinText.textContent="🪙 Coins: 0";
+
   updateLives();
 
   startScreen.style.display="none";
   gameOver.style.display="none";
+  pausedScreen.style.display="none";
 
-  obstacleTimer=setInterval(createObstacle,1500);
+  clearInterval(obstacleTimer);
+  clearInterval(coinTimer);
+
+  obstacleTimer=setInterval(createObstacle,1400);
+  coinTimer=setInterval(createCoin,1000);
+
 }
+
+
+/* GAME OVER */
 
 function endGame(){
 
   playing=false;
-  clearInterval(obstacleTimer);
 
-  finalScore.textContent="Score: "+score;
+  clearInterval(obstacleTimer);
+  clearInterval(coinTimer);
+
+  if(score>highScore){
+
+    highScore=score;
+
+    localStorage.setItem(
+      "runningHighScore",
+      highScore
+    );
+
+    highScoreText.textContent=
+      "🏆 Best: "+highScore;
+
+  }
+
+  finalScore.textContent=
+    "Score: "+score;
+
+  finalCoins.textContent=
+    "🪙 Coins: "+coins;
+
   gameOver.style.display="flex";
 
   beep(100,.5);
+
 }
+
+
+/* PAUSE */
+
+function togglePause(){
+
+  if(!playing)return;
+
+  paused=!paused;
+
+  if(paused){
+
+    pauseButton.textContent="▶️";
+
+    pausedScreen.style.display="flex";
+
+  }else{
+
+    pauseButton.textContent="⏸️";
+
+    pausedScreen.style.display="none";
+
+  }
+
+}
+
+
+/* BUTTONS */
 
 startButton.addEventListener("click",startGame);
 
@@ -379,11 +630,24 @@ restartButton.addEventListener("click",startGame);
 
 jumpButton.addEventListener("click",jump);
 
+pauseButton.addEventListener("click",togglePause);
+
+
+/* KEYBOARD */
+
 document.addEventListener("keydown",(e)=>{
+
   if(e.code==="Space"){
     jump();
   }
+
+  if(e.code==="KeyP"){
+    togglePause();
+  }
+
 });
+
+
 </script>
 
 </body>
