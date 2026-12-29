@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Running Game V2</title>
+<title>Running Game V3 - Boy Update</title>
 
 <style>
 *{
@@ -24,9 +24,13 @@ body{
   position:relative;
   overflow:hidden;
   background:linear-gradient(#72c9ff 0 58%,#5aad3d 58% 100%);
+  transition:background 2s;
 }
 
-/* Clouds */
+#game.night{
+  background:linear-gradient(#10183d 0 58%,#273d20 58% 100%);
+}
+
 .cloud{
   position:absolute;
   width:100px;
@@ -34,6 +38,7 @@ body{
   background:white;
   border-radius:50px;
   opacity:.8;
+  z-index:1;
 }
 
 .cloud:before,
@@ -58,16 +63,24 @@ body{
   top:-25px;
 }
 
-.c1{top:70px;left:15%;}
-.c2{top:150px;left:65%;transform:scale(.7);}
+.c1{
+  top:70px;
+  left:15%;
+}
 
-/* Trees */
+.c2{
+  top:150px;
+  left:65%;
+  transform:scale(.7);
+}
+
 .tree{
   position:absolute;
   bottom:40%;
   width:20px;
   height:80px;
   background:#75462a;
+  z-index:2;
 }
 
 .tree:before{
@@ -81,7 +94,6 @@ body{
   top:-55px;
 }
 
-/* Road */
 #road{
   position:absolute;
   bottom:0;
@@ -89,6 +101,7 @@ body{
   height:40%;
   background:#555;
   border-top:6px solid #777;
+  z-index:2;
 }
 
 .line{
@@ -99,21 +112,43 @@ body{
   bottom:45%;
 }
 
-/* Player */
+/* BOY PLAYER */
 #player{
   position:absolute;
   left:60px;
   bottom:40%;
-  width:45px;
-  height:55px;
-  background:blue;
-  border:3px solid white;
-  border-radius:10px;
-  z-index:5;
+  width:60px;
+  height:75px;
+  z-index:8;
   transition:transform .15s;
 }
 
-/* Obstacles */
+#player img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:block;
+  pointer-events:none;
+  animation:runBob .25s infinite alternate;
+}
+
+@keyframes runBob{
+  from{
+    transform:translateY(0);
+  }
+  to{
+    transform:translateY(-4px);
+  }
+}
+
+#player.shield{
+  filter:drop-shadow(0 0 12px cyan);
+}
+
+#player.boost{
+  filter:drop-shadow(0 0 12px orange);
+}
+
 .obstacle{
   position:absolute;
   bottom:40%;
@@ -121,18 +156,24 @@ body{
   width:55px;
   height:55px;
   border-radius:8px;
-  z-index:4;
+  z-index:6;
 }
 
-.car{background:red;}
-.box{background:orange;height:50px;}
+.car{
+  background:red;
+}
+
+.box{
+  background:orange;
+  height:50px;
+}
+
 .barrier{
   background:#222;
   height:65px;
   border:5px solid yellow;
 }
 
-/* Coin */
 .coin{
   position:absolute;
   width:30px;
@@ -140,96 +181,134 @@ body{
   border-radius:50%;
   background:#ffd700;
   border:4px solid #fff2a0;
-  z-index:6;
   box-shadow:0 0 15px #ffd700;
-  bottom:48%;
+  z-index:7;
 }
 
-/* UI */
-#score,#lives,#highScore{
+.diamond{
   position:absolute;
-  top:15px;
-  font-size:19px;
-  font-weight:bold;
-  color:white;
-  text-shadow:2px 2px 3px black;
-  z-index:10;
+  width:27px;
+  height:27px;
+  background:#00eaff;
+  transform:rotate(45deg);
+  box-shadow:0 0 18px cyan;
+  z-index:7;
 }
 
-#score{left:12px;}
-#highScore{left:12px;top:43px;}
-#lives{right:12px;}
-
-/* Screens */
-#startScreen,
-#gameOver{
+.power{
   position:absolute;
-  inset:0;
-  background:rgba(0,0,0,.58);
+  width:35px;
+  height:35px;
+  border-radius:50%;
   display:flex;
-  flex-direction:column;
   justify-content:center;
   align-items:center;
-  color:white;
-  z-index:20;
-  text-align:center;
+  font-size:22px;
+  z-index:7;
 }
 
-#gameOver{display:none;}
+.raindrop{
+  position:absolute;
+  width:2px;
+  height:18px;
+  background:#bdeaff;
+  opacity:.6;
+  z-index:12;
+}
 
-h1{
-  font-size:38px;
-  margin-bottom:15px;
+#score,
+#highScore,
+#coins,
+#level,
+#lives{
+  position:absolute;
+  color:white;
+  font-weight:bold;
+  text-shadow:2px 2px 3px black;
+  z-index:20;
+}
+
+#score{
+  top:12px;
+  left:12px;
+}
+
+#highScore{
+  top:38px;
+  left:12px;
+}
+
+#coins{
+  top:64px;
+  left:12px;
+  color:#ffd700;
+}
+
+#level{
+  top:90px;
+  left:12px;
+}
+
+#lives{
+  top:15px;
+  right:12px;
 }
 
 button{
-  padding:13px 25px;
-  font-size:19px;
-  font-weight:bold;
   border:0;
   border-radius:12px;
-  cursor:pointer;
-  margin:6px;
+  padding:12px 22px;
+  font-size:18px;
+  font-weight:bold;
+  margin:5px;
 }
 
 #jump{
   position:absolute;
   right:20px;
-  botto:25px;
-  z-index:15;
+  bottom:20px;
+  z-index:25;
 }
 
 #pause{
   position:absolute;
   right:15px;
   top:60px;
-  z-index:15;
-  padding:8px 14px;
-  font-size:16px;
+  z-index:25;
+  padding:8px 13px;
 }
 
-#coinText{
-  position:absolute;
-  top:72px;
-  left:12px;
-  color:#ffd700;
-  font-weight:bold;
-  font-size:18px;
-  text-shadow:2px 2px 3px black;
-  z-index:10;
-}
-
-#paused{
-  display:none;
+.screen{
   position:absolute;
   inset:0;
-  background:rgba(0,0,0,.45);
-  z-index:18;
-  align-items:center;
-  justify-content:center;
+  background:rgba(0,0,0,.62);
   color:white;
-  font-size:40px;
-  font-weight:bold;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  z-index:30;
+}
+
+#gameOver,
+#paused{
+  display:none;
+}
+
+h1{
+  font-size:38px;
+  margin-bottom:12px;
+}
+
+@media(max-width:600px){
+  h1{
+    font-size:32px;
+  }
+
+  button{
+    font-size:17px;
+  }
 }
 </style>
 </head>
@@ -252,29 +331,37 @@ button{
     <div class="line" style="left:95%"></div>
   </div>
 
-  <div id="player"></div>
+  <!-- BOY -->
+  <div id="player">
+    <img src="boy.png" alt="Running boy character">
+  </div>
 
   <div id="score">Score: 0</div>
   <div id="highScore">🏆 Best: 0</div>
-  <div id="coinText">🪙 Coins: 0</div>
+  <div id="coins">🪙 Coins: 0</div>
+  <div id="level">Level: 1</div>
   <div id="lives">❤️❤️❤️</div>
 
   <button id="pause">⏸️</button>
   <button id="jump">⬆️ JUMP</button>
 
-  <div id="paused">PAUSED</div>
-
-  <div id="startScreen">
-    <h1>🏃 RUNNING GAME</h1>
-    <p>Collect coins and avoid obstacles!</p>
+  <div id="startScreen" class="screen">
+    <h1>🏃 RUNNING GAME V3</h1>
+    <p>Collect coins and power-ups!</p>
     <br>
     <button id="start">▶️ START</button>
   </div>
 
-  <div id="gameOver">
+  <div id="paused" class="screen">
+    <h1>⏸️ PAUSED</h1>
+    <button id="resume">▶️ RESUME</button>
+  </div>
+
+  <div id="gameOver" class="screen">
     <h1>💥 GAME OVER</h1>
     <p id="finalScore">Score: 0</p>
     <p id="finalCoins">🪙 Coins: 0</p>
+    <p id="finalLevel">Level: 1</p>
     <br>
     <button id="restart">🔄 RESTART</button>
   </div>
@@ -282,13 +369,13 @@ button{
 </div>
 
 <script>
-
-const player=document.getElementById("player");
 const game=document.getElementById("game");
+const player=document.getElementById("player");
 
 const scoreText=document.getElementById("score");
 const highScoreText=document.getElementById("highScore");
-const coinText=document.getElementById("coinText");
+const coinsText=document.getElementById("coins");
+const levelText=document.getElementById("level");
 const livesText=document.getElementById("lives");
 
 const startScreen=document.getElementById("startScreen");
@@ -297,42 +384,46 @@ const pausedScreen=document.getElementById("paused");
 
 const finalScore=document.getElementById("finalScore");
 const finalCoins=document.getElementById("finalCoins");
+const finalLevel=document.getElementById("finalLevel");
 
 const startButton=document.getElementById("start");
 const restartButton=document.getElementById("restart");
 const jumpButton=document.getElementById("jump");
 const pauseButton=document.getElementById("pause");
-
-let jumping=false;
-let score=0;
-let coins=0;
-let lives=3;
+const resumeButton=document.getElementById("resume");
 
 let playing=false;
 let paused=false;
+let jumping=false;
 
-let obstacleTimer;
-let coinTimer;
+let score=0;
+let coins=0;
+let lives=3;
+let level=1;
 
 let speed=6;
 
-let highScore=Number(localStorage.getItem("runningHighScore")) || 0;
+let shield=false;
+let magnet=false;
+let boost=false;
+
+let obstacleTimer;
+let coinTimer;
+let diamondTimer;
+let powerTimer;
+
+let highScore=
+Number(localStorage.getItem("runningHighScoreV3"))||0;
 
 highScoreText.textContent="🏆 Best: "+highScore;
 
-
-/* SOUND */
-
-function beep(frequency,duration){
-
+function beep(freq,duration){
   try{
-
     const audio=new AudioContext();
-
     const oscillator=audio.createOscillator();
     const gain=audio.createGain();
 
-    oscillator.frequency.value=frequency;
+    oscillator.frequency.value=freq;
 
     oscillator.connect(gain);
     gain.connect(audio.destination);
@@ -340,18 +431,13 @@ function beep(frequency,duration){
     oscillator.start();
 
     gain.gain.exponentialRampToValueAtTime(
-      0.001,
+      .001,
       audio.currentTime+duration
     );
 
     oscillator.stop(audio.currentTime+duration);
-
   }catch(e){}
-
 }
-
-
-/* JUMP */
 
 function jump(){
 
@@ -361,7 +447,7 @@ function jump(){
 
   player.style.transform="translateY(-140px)";
 
-  beep(600,.15);
+  beep(600,.12);
 
   setTimeout(()=>{
 
@@ -369,22 +455,14 @@ function jump(){
     jumping=false;
 
   },600);
-
 }
-
-
-/* LIVES */
 
 function updateLives(){
 
   livesText.textContent=
-    "❤️".repeat(lives)+
-    "🖤".repeat(3-lives);
-
+  "❤️".repeat(lives)+
+  "🖤".repeat(3-lives);
 }
-
-
-/* OBSTACLE */
 
 function createObstacle(){
 
@@ -396,10 +474,9 @@ function createObstacle(){
 
   const types=["car","box","barrier"];
 
-  const type=
-    types[Math.floor(Math.random()*types.length)];
-
-  obstacle.classList.add(type);
+  obstacle.classList.add(
+    types[Math.floor(Math.random()*types.length)]
+  );
 
   game.appendChild(obstacle);
 
@@ -407,7 +484,13 @@ function createObstacle(){
 
   const move=setInterval(()=>{
 
-    if(!playing || paused)return;
+    if(!playing){
+      clearInterval(move);
+      obstacle.remove();
+      return;
+    }
+
+    if(paused)return;
 
     position+=speed;
 
@@ -426,14 +509,23 @@ function createObstacle(){
       clearInterval(move);
       obstacle.remove();
 
-      lives--;
+      if(shield){
 
-      updateLives();
+        shield=false;
+        player.classList.remove("shield");
 
-      beep(150,.3);
+        beep(800,.2);
 
-      if(lives<=0){
-        endGame();
+      }else{
+
+        lives--;
+        updateLives();
+
+        beep(150,.3);
+
+        if(lives<=0){
+          endGame();
+        }
       }
 
       return;
@@ -442,29 +534,18 @@ function createObstacle(){
     if(position>window.innerWidth+100){
 
       clearInterval(move);
-
       obstacle.remove();
 
       score++;
 
       scoreText.textContent="Score: "+score;
 
-      /* Speed increase */
-
-      if(score%10===0){
-
-        speed+=1;
-
-      }
+      updateLevel();
 
     }
 
   },20);
-
 }
-
-
-/* COIN */
 
 function createCoin(){
 
@@ -477,7 +558,7 @@ function createCoin(){
   coin.style.right="-40px";
 
   coin.style.bottom=
-    (43+Math.random()*15)+"%";
+  (43+Math.random()*17)+"%";
 
   game.appendChild(coin);
 
@@ -485,7 +566,13 @@ function createCoin(){
 
   const move=setInterval(()=>{
 
-    if(!playing || paused)return;
+    if(!playing){
+      clearInterval(move);
+      coin.remove();
+      return;
+    }
+
+    if(paused)return;
 
     position+=speed;
 
@@ -494,59 +581,318 @@ function createCoin(){
     const p=player.getBoundingClientRect();
     const c=coin.getBoundingClientRect();
 
+    let collect=false;
+
+    if(magnet){
+
+      const dx=p.left-c.right;
+
+      if(Math.abs(dx)<100){
+        collect=true;
+      }
+    }
+
     if(
-      p.left<c.right &&
-      p.right>c.left &&
-      p.top<c.bottom &&
-      p.bottom>c.top
+      collect ||
+      (
+        p.left<c.right &&
+        p.right>c.left &&
+        p.top<c.bottom &&
+        p.bottom>c.top
+      )
     ){
 
       clearInterval(move);
-
       coin.remove();
 
       coins++;
 
-      coinText.textContent="🪙 Coins: "+coins;
+      coinsText.textContent=
+      "🪙 Coins: "+coins;
 
       beep(900,.1);
 
       return;
-
     }
 
     if(position>window.innerWidth+100){
 
       clearInterval(move);
-
       coin.remove();
 
     }
 
   },20);
-
 }
 
+function createDiamond(){
 
-/* START */
+  if(!playing || paused)return;
+
+  const diamond=document.createElement("div");
+
+  diamond.className="diamond";
+
+  diamond.style.right="-40px";
+
+  diamond.style.bottom=
+  (45+Math.random()*12)+"%";
+
+  game.appendChild(diamond);
+
+  let position=-40;
+
+  const move=setInterval(()=>{
+
+    if(!playing){
+      clearInterval(move);
+      diamond.remove();
+      return;
+    }
+
+    if(paused)return;
+
+    position+=speed;
+
+    diamond.style.right=position+"px";
+
+    const p=player.getBoundingClientRect();
+    const d=diamond.getBoundingClientRect();
+
+    if(
+      p.left<d.right &&
+      p.right>d.left &&
+      p.top<d.bottom &&
+      p.bottom>d.top
+    ){
+
+      clearInterval(move);
+
+      diamond.remove();
+
+      coins+=5;
+
+      coinsText.textContent=
+      "🪙 Coins: "+coins;
+
+      beep(1200,.2);
+
+      return;
+    }
+
+    if(position>window.innerWidth+100){
+
+      clearInterval(move);
+      diamond.remove();
+
+    }
+
+  },20);
+}
+
+function createPower(){
+
+  if(!playing || paused)return;
+
+  const power=document.createElement("div");
+
+  power.className="power";
+
+  const types=["🛡️","🧲","⚡"];
+
+  const type=
+  types[Math.floor(Math.random()*types.length)];
+
+  power.textContent=type;
+
+  power.style.right="-40px";
+
+  power.style.bottom=
+  (44+Math.random()*14)+"%";
+
+  game.appendChild(power);
+
+  let position=-40;
+
+  const move=setInterval(()=>{
+
+    if(!playing){
+      clearInterval(move);
+      power.remove();
+      return;
+    }
+
+    if(paused)return;
+
+    position+=speed;
+
+    power.style.right=position+"px";
+
+    const p=player.getBoundingClientRect();
+    const x=power.getBoundingClientRect();
+
+    if(
+      p.left<x.right &&
+      p.right>x.left &&
+      p.top<x.bottom &&
+      p.bottom>x.top
+    ){
+
+      clearInterval(move);
+
+      power.remove();
+
+      activatePower(type);
+
+      return;
+    }
+
+    if(position>window.innerWidth+100){
+
+      clearInterval(move);
+      power.remove();
+
+    }
+
+  },20);
+}
+
+function activatePower(type){
+
+  beep(1000,.2);
+
+  if(type==="🛡️"){
+
+    shield=true;
+
+    player.classList.add("shield");
+
+    setTimeout(()=>{
+
+      shield=false;
+      player.classList.remove("shield");
+
+    },7000);
+
+  }
+
+  if(type==="🧲"){
+
+    magnet=true;
+
+    setTimeout(()=>{
+
+      magnet=false;
+
+    },7000);
+
+  }
+
+  if(type==="⚡"){
+
+    boost=true;
+
+    player.classList.add("boost");
+
+    speed+=4;
+
+    setTimeout(()=>{
+
+      speed=Math.max(6, speed-4);
+
+      boost=false;
+
+      player.classList.remove("boost");
+
+    },5000);
+
+  }
+}
+
+function updateLevel(){
+
+  const newLevel=
+  Math.floor(score/10)+1;
+
+  if(newLevel!==level){
+
+    level=newLevel;
+
+    levelText.textContent=
+    "Level: "+level;
+
+    speed+=1;
+
+    beep(1100,.25);
+
+    if(level%2===0){
+
+      game.classList.add("night");
+
+      createRain();
+
+    }else{
+
+      game.classList.remove("night");
+
+      document.querySelectorAll(".raindrop")
+      .forEach(e=>e.remove());
+
+    }
+  }
+}
+
+function createRain(){
+
+  document.querySelectorAll(".raindrop")
+  .forEach(e=>e.remove());
+
+  for(let i=0;i<60;i++){
+
+    const drop=document.createElement("div");
+
+    drop.className="raindrop";
+
+    drop.style.left=
+    Math.random()*100+"%";
+
+    drop.style.top=
+    Math.random()*100+"%";
+
+    game.appendChild(drop);
+  }
+}
 
 function startGame(){
 
-  document.querySelectorAll(".obstacle,.coin")
-    .forEach(e=>e.remove());
+  document.querySelectorAll(
+    ".obstacle,.coin,.diamond,.power,.raindrop"
+  ).forEach(e=>e.remove());
 
   score=0;
   coins=0;
   lives=3;
+  level=1;
   speed=6;
+
+  shield=false;
+  magnet=false;
+  boost=false;
+  jumping=false;
+
+  player.classList.remove("shield","boost");
+  player.style.transform="translateY(0)";
 
   playing=true;
   paused=false;
 
   scoreText.textContent="Score: 0";
-  coinText.textContent="🪙 Coins: 0";
+  coinsText.textContent="🪙 Coins: 0";
+  levelText.textContent="Level: 1";
 
   updateLives();
+
+  game.classList.remove("night");
 
   startScreen.style.display="none";
   gameOver.style.display="none";
@@ -554,14 +900,21 @@ function startGame(){
 
   clearInterval(obstacleTimer);
   clearInterval(coinTimer);
+  clearInterval(diamondTimer);
+  clearInterval(powerTimer);
 
-  obstacleTimer=setInterval(createObstacle,1400);
-  coinTimer=setInterval(createCoin,1000);
+  obstacleTimer=
+  setInterval(createObstacle,1400);
 
+  coinTimer=
+  setInterval(createCoin,900);
+
+  diamondTimer=
+  setInterval(createDiamond,6000);
+
+  powerTimer=
+  setInterval(createPower,9000);
 }
-
-
-/* GAME OVER */
 
 function endGame(){
 
@@ -569,71 +922,59 @@ function endGame(){
 
   clearInterval(obstacleTimer);
   clearInterval(coinTimer);
+  clearInterval(diamondTimer);
+  clearInterval(powerTimer);
 
   if(score>highScore){
 
     highScore=score;
 
     localStorage.setItem(
-      "runningHighScore",
+      "runningHighScoreV3",
       highScore
     );
 
     highScoreText.textContent=
-      "🏆 Best: "+highScore;
-
+    "🏆 Best: "+highScore;
   }
 
   finalScore.textContent=
-    "Score: "+score;
+  "Score: "+score;
 
   finalCoins.textContent=
-    "🪙 Coins: "+coins;
+  "🪙 Coins: "+coins;
+
+  finalLevel.textContent=
+  "Level: "+level;
 
   gameOver.style.display="flex";
 
   beep(100,.5);
-
 }
 
-
-/* PAUSE */
-
-function togglePause(){
+function pauseGame(){
 
   if(!playing)return;
 
-  paused=!paused;
+  paused=true;
 
-  if(paused){
-
-    pauseButton.textContent="▶️";
-
-    pausedScreen.style.display="flex";
-
-  }else{
-
-    pauseButton.textContent="⏸️";
-
-    pausedScreen.style.display="none";
-
-  }
-
+  pausedScreen.style.display="flex";
 }
 
+function resumeGame(){
 
-/* BUTTONS */
+  if(!playing)return;
+
+  paused=false;
+
+  pausedScreen.style.display="none";
+}
 
 startButton.addEventListener("click",startGame);
-
 restartButton.addEventListener("click",startGame);
-
 jumpButton.addEventListener("click",jump);
-
-pauseButton.addEventListener("click",togglePause);
-
-
-/* KEYBOARD */
+pauseButton.addEventListener("click",pauseGame);
+resumeButton.addEventListener("click",resumeGame);
 
 document.addEventListener("keydown",(e)=>{
 
@@ -642,12 +983,32 @@ document.addEventListener("keydown",(e)=>{
   }
 
   if(e.code==="KeyP"){
-    togglePause();
+
+    if(paused){
+      resumeGame();
+    }else{
+      pauseGame();
+    }
   }
+});
+
+let touchStartY=0;
+
+game.addEventListener("touchstart",(e)=>{
+
+  touchStartY=e.touches[0].clientY;
 
 });
 
+game.addEventListener("touchend",(e)=>{
 
+  const touchEndY=e.changedTouches[0].clientY;
+
+  if(touchStartY-touchEndY>50){
+    jump();
+  }
+
+});
 </script>
 
 </body>
